@@ -64,8 +64,14 @@ class _ListScreenState extends State<ListScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('PocketPantry (${_items.length})',
-            style: const TextStyle(fontWeight: FontWeight.bold)),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('PocketPantry (${_items.length})',
+                style: const TextStyle(fontWeight: FontWeight.bold)),
+            const Text('Food at home', style: TextStyle(fontSize: 13, color: Colors.grey)),
+          ],
+        ),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -92,8 +98,12 @@ class _ListScreenState extends State<ListScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.kitchen_outlined, size: 72, color: Colors.grey),
-          SizedBox(height: 12),
+          CircleAvatar(
+            radius: 48,
+            backgroundColor: Color(0xFFE3F0E3),
+            child: Icon(Icons.kitchen_outlined, size: 52, color: Color(0xFF2E7D32)),
+          ),
+          SizedBox(height: 16),
           Text('Your pantry is empty',
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
           SizedBox(height: 4),
@@ -146,16 +156,23 @@ class _ListScreenState extends State<ListScreen> {
     return Card(
       color: Colors.white,
       margin: const EdgeInsets.only(bottom: 8),
-      child: ListTile(
-        onTap: () => _openDetail(item),
-        leading: CircleAvatar(
-          backgroundColor: statusBackground(status),
-          child: Text(item.name[0].toUpperCase(),
-              style: TextStyle(color: statusColor(status), fontWeight: FontWeight.bold)),
+      clipBehavior: Clip.antiAlias, // keeps the stripe inside the rounded corners
+      child: Container(
+        // colored stripe on the left: red, orange or green
+        decoration: BoxDecoration(
+          border: Border(left: BorderSide(color: statusColor(status), width: 6)),
         ),
-        title: Text(item.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-        subtitle: Text('${item.amount} · ${daysText(days)}'),
-        trailing: StatusLabel(status),
+        child: ListTile(
+          onTap: () => _openDetail(item),
+          leading: CircleAvatar(
+            backgroundColor: statusBackground(status),
+            child: Text(item.name[0].toUpperCase(),
+                style: TextStyle(color: statusColor(status), fontWeight: FontWeight.bold)),
+          ),
+          title: Text(item.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+          subtitle: Text('${item.amount} · ${daysText(days)} · ${formatDate(item.expiry)}'),
+          trailing: StatusLabel(status),
+        ),
       ),
     );
   }
